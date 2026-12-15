@@ -31,8 +31,9 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses
+          "$sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           gradle --no-daemon :app:assembleDebug
 
       - name: Copy APK into the repository

@@ -1,7 +1,6 @@
 package com.papaji.wakecall;
 
 import android.Manifest;
-import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -26,6 +25,7 @@ import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
+import androidx.activity.ComponentActivity;
 import androidx.core.content.ContextCompat;
 import androidx.exifinterface.media.ExifInterface;
 
@@ -52,7 +52,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** On-device face enrollment and 1:1 verification for the wake-up call. */
-public final class FaceAuthActivity extends Activity {
+public final class FaceAuthActivity extends ComponentActivity {
     public static final String EXTRA_MODE = "face_mode";
     public static final int MODE_ENROLL = 1;
     public static final int MODE_VERIFY = 2;

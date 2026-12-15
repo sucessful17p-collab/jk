@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.TimePickerDialog;
+import android.hardware.biometrics.BiometricManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -37,10 +38,17 @@ public class MainActivity extends Activity {
         TextView caption=text("Your wake-up call alarm",14,muted); root.addView(caption);
         timeView=text(String.format(java.util.Locale.getDefault(),"%02d:%02d",hour,minute),70,white); timeView.setTypeface(null,1); timeView.setPadding(8,38,8,8); root.addView(timeView);
         stateView=text(enabled?"Alarm is on · repeats daily":"Alarm is off",14,muted); root.addView(stateView);
-        Button set=button("Set alarm time",Color.rgb(55,56,65)); root.addView(set); set.setOnClickListener(v->new TimePickerDialog(this,(view,h,m)->{hour=h;minute=m;timeView.setText(String.format(java.util.Locale.getDefault(),"%02d:%02d",hour,minute));},hour,minute,false).show());
+        Button set=button("Set alarm time",Color.rgb(55,56,65)); root.addView(set); set.setOnClickListener(v->new TimePickerDialog(this,(view,h,m)->{hour=h;minute=m;prefs.edit().putInt("hour",hour).putInt("minute",minute).apply();if(enabled){AlarmReceiver.AlarmScheduler.cancel(this);AlarmReceiver.AlarmScheduler.scheduleNext(this);}render();},hour,minute,false).show());
         Button on=button(enabled?"Turn alarm off":"Turn alarm on",green); root.addView(on); on.setOnClickListener(v->{enabled=!enabled;prefs.edit().putBoolean("enabled",enabled).putInt("hour",hour).putInt("minute",minute).apply();if(enabled)AlarmReceiver.AlarmScheduler.scheduleNext(this);else AlarmReceiver.AlarmScheduler.cancel(this);render();});
+        Button face=button("Set up Face Unlock",Color.rgb(55,56,65)); root.addView(face); face.setOnClickListener(v->openFaceEnrollment());
         Button test=button("Preview incoming call",Color.rgb(64,66,77)); root.addView(test); test.setOnClickListener(v->startActivity(new Intent(this,CallActivity.class).putExtra("test",true)));
-        TextView note=text("When you tap Accept, your device asks you to verify. The alarm ends only after verification succeeds.",13,muted); note.setPadding(18,32,18,6); root.addView(note);
+        TextView note=text("Set any alarm time you want. For face verification, enroll Face Unlock in Android settings first. Accept opens the phone’s biometric check; only a successful check ends the call.",13,muted); note.setPadding(18,24,18,6); root.addView(note);
         setContentView(root);
+    }
+    void openFaceEnrollment(){
+        if(Build.VERSION.SDK_INT>=30){
+            try{Intent i=new Intent(Settings.ACTION_BIOMETRIC_ENROLL);i.putExtra(Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED,BiometricManager.Authenticators.BIOMETRIC_STRONG|BiometricManager.Authenticators.BIOMETRIC_WEAK);startActivity(i);return;}catch(Exception ignored){}
+        }
+        try{startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));}catch(Exception e){android.widget.Toast.makeText(this,"Open Android Settings and enroll Face Unlock.",android.widget.Toast.LENGTH_LONG).show();}
     }
 }

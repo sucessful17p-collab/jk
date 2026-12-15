@@ -1,6 +1,8 @@
 # Papaji Wake Call
 
-Android alarm app with a simulated incoming call screen. The daily alarm plays a repeating ringtone and speaks “AI voice call by Papaji”. Choose your own time with **Set alarm time**; changing it while enabled immediately reschedules the alarm. Tapping **Accept** opens Android's biometric check; failed or cancelled checks leave the call active. A successful check ends the current call while leaving the daily alarm scheduled.
+Android alarm app with a full-screen Papaji incoming-call style alarm. Choose any time with **Set alarm time**; changing it while enabled immediately reschedules the daily alarm. The call plays the phone's alarm sound at the alarm stream's maximum level and repeatedly says **“Call by Papaji.”** It keeps ringing until you tap **Accept** and the in-app face matcher verifies the face enrolled on this phone.
+
+Enroll your face from the alarm screen before enabling the alarm. Enrollment and verification use the front camera and run locally on the device. Temporary camera frames are discarded; only an encrypted face embedding is stored. Keep your face centered and use good lighting. This is face matching, not a liveness detector, so a photo or video spoof is not prevented.
 
 ## Download the APK
 
@@ -14,4 +16,4 @@ The first APK appears after the **Build and publish Papaji APK** workflow comple
 
 Open `android/` in Android Studio and build the `app` debug variant. The project targets Android 35 and requires Java 17, Gradle 8.9, and Android SDK platform/build tools 35.
 
-Use **Set up Face Unlock** to open Android's enrollment settings. When the phone exposes Face Unlock to apps, **Accept** can verify with it. Android's public biometric prompt may also offer another enrolled biometric on some phones, so face-only enforcement is not available to a general Android app. No face image is captured by this app.
+This project includes an on-device TFLite face embedding model. See `android/THIRD_PARTY_NOTICES.md` for model attribution and license.

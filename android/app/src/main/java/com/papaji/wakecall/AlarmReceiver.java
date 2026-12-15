@@ -24,7 +24,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
         Notification n = b.setSmallIcon(android.R.drawable.sym_call_incoming)
                 .setContentTitle("Papaji")
-                .setContentText("AI voice call by Papaji")
+                .setContentText("Call by Papaji")
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setPriority(Notification.PRIORITY_MAX)
                 .setOngoing(true)

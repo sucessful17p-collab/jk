@@ -1,0 +1,58 @@
+package com.papaji.wakecall;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+public class AlarmReceiver extends BroadcastReceiver {
+    static final String CHANNEL = "papaji_alarm";
+    static final int NOTIFICATION_ID = 2081;
+
+    @Override public void onReceive(Context context, Intent intent) {
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Papaji alarm calls", NotificationManager.IMPORTANCE_HIGH));
+        }
+        Intent full = new Intent(context, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent fullScreen = PendingIntent.getActivity(context, 1, full, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
+        Notification n = b.setSmallIcon(android.R.drawable.sym_call_incoming)
+                .setContentTitle("Papaji")
+                .setContentText("AI voice call by Papaji")
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setPriority(Notification.PRIORITY_MAX)
+                .setOngoing(true)
+                .setFullScreenIntent(fullScreen, true)
+                .setContentIntent(fullScreen)
+                .build();
+        manager.notify(NOTIFICATION_ID, n);
+        try { context.startActivity(full); } catch (Exception ignored) { }
+        AlarmScheduler.scheduleNext(context);
+    }
+
+    static final class AlarmScheduler {
+        static void scheduleNext(Context c) {
+            android.content.SharedPreferences p = c.getSharedPreferences("alarm", Context.MODE_PRIVATE);
+            if (!p.getBoolean("enabled", false)) return;
+            int hour = p.getInt("hour", 7), minute = p.getInt("minute", 0);
+            java.util.Calendar at = java.util.Calendar.getInstance();
+            at.set(java.util.Calendar.HOUR_OF_DAY, hour); at.set(java.util.Calendar.MINUTE, minute); at.set(java.util.Calendar.SECOND, 0); at.set(java.util.Calendar.MILLISECOND, 0);
+            if (at.getTimeInMillis() <= System.currentTimeMillis()) at.add(java.util.Calendar.DATE, 1);
+            Intent i = new Intent(c, AlarmReceiver.class);
+            PendingIntent pi = PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (Build.VERSION.SDK_INT >= 23) am.setAlarmClock(new AlarmManager.AlarmClockInfo(at.getTimeInMillis(), pi), pi);
+            else am.setExact(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), pi);
+        }
+        static void cancel(Context c) {
+            PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, AlarmReceiver.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);
+        }
+    }
+}

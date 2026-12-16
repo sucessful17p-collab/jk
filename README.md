@@ -1,8 +1,10 @@
 # Papaji Wake Call
 
-Android alarm app with a full-screen Papaji incoming-call style alarm. Choose any time with **Set alarm time**, then tap **Turn alarm on** to schedule it for the next occurrence; changing the time while enabled immediately reschedules the daily alarm. The app checks Android's notification, exact-alarm, and full-screen access before marking it on. It restores the daily schedule after device reboot, app update, or clock/time-zone changes. **Preview incoming call** starts the call screen immediately. The call plays the phone's alarm sound at the alarm stream's maximum level and repeatedly says **“Call by Papaji.”** It keeps ringing until you tap **Accept** and the in-app face matcher verifies the face enrolled on this phone.
+Android alarm app with a full-screen Papaji incoming-call style alarm. Choose any time with **Set alarm time**, then tap **Turn alarm on** to schedule it for the next occurrence; changing the time while enabled immediately reschedules the daily alarm. The app checks Android's notification, exact-alarm, and full-screen access before marking it on. It restores the daily schedule after device reboot, app update, or clock/time-zone changes. **Preview incoming call** starts the call screen immediately. The call plays the phone's default ringtone at the ring stream's maximum level and repeatedly says **“Call by Papa Ji by AI.”** It keeps ringing until you tap **Accept** and the in-app face matcher verifies the face enrolled on this phone.
 
 Enroll your face from the alarm screen before enabling the alarm. Enrollment and verification use the front camera and run locally on the device. Temporary camera frames are discarded; only an encrypted face embedding is stored. Keep your face centered and use good lighting. This is face matching, not a liveness detector, so a photo or video spoof is not prevented.
+
+For the call screen to open over the lock screen, allow **Full-screen notifications** for the app in Android settings. On realme phones, also allow notifications on the lock screen and enable **Allow foreground activity**, **Allow background activity**, and **Allow auto launch** under the app's battery settings. Android and realme can restrict full-screen launches or background activity when these settings are disabled.
 
 ## Download the APK
 

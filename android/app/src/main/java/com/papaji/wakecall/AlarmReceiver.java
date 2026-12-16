@@ -15,7 +15,17 @@ public class AlarmReceiver extends BroadcastReceiver {
     static final int NOTIFICATION_ID = 2081;
 
     @Override public void onReceive(Context context, Intent intent) {
-        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        try {
+            RingService.start(context);
+        } catch (RuntimeException e) {
+            NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            ensureChannel(context, manager);
+            manager.notify(NOTIFICATION_ID, createCallNotification(context));
+        }
+        AlarmScheduler.scheduleNext(context);
+    }
+
+    static void ensureChannel(Context context, NotificationManager manager) {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Papaji alarm calls", NotificationManager.IMPORTANCE_HIGH);
             channel.setDescription("Full-screen incoming call alarm from Papaji");
@@ -23,10 +33,15 @@ public class AlarmReceiver extends BroadcastReceiver {
             channel.setSound(null, null);
             manager.createNotificationChannel(channel);
         }
+    }
+
+    static Notification createCallNotification(Context context) {
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        ensureChannel(context, manager);
         Intent full = new Intent(context, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent fullScreen = PendingIntent.getActivity(context, 1, full, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
-        Notification n = b.setSmallIcon(android.R.drawable.sym_call_incoming)
+        return b.setSmallIcon(android.R.drawable.sym_call_incoming)
                 .setContentTitle("Papaji")
                 .setContentText("Call by Papa Ji by AI")
                 .setCategory(Notification.CATEGORY_ALARM)
@@ -37,8 +52,6 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setFullScreenIntent(fullScreen, true)
                 .setContentIntent(fullScreen)
                 .build();
-        manager.notify(NOTIFICATION_ID, n);
-        AlarmScheduler.scheduleNext(context);
     }
 
     static final class AlarmScheduler {
